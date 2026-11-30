@@ -230,7 +230,7 @@ class WeeklyPoll(commands.GroupCog, group_name="botc", group_description="Hanter
 
         lines = []
         for name, info in scripts.items():
-            has_img = "🖼️" if info.get("image") else ""
+            has_img = "🏳️‍⚧️" if info.get("image") else ""
             lines.append(f"• **{name}** {has_img}")
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
