@@ -30,11 +30,11 @@ class Commands(commands.Cog):
         CONSTANT_DIR.mkdir(parents=True, exist_ok=True)
         if not os.path.exists(path=SUS_USERS):
             save_json(SUS_USERS, {})
-        if not os.path.exists(path=SUS_USERS):
+        if not os.path.exists(path=SUS_RANGES):
             print("[GENERAL] No sus-o-meter ranges detected.")
             save_json(SUS_RANGES, {})
         self.sus_users = defaultdict(list, load_json(SUS_USERS))
-        self.sus_ranges = list(load_json(SUS_USERS).values())
+        self.sus_ranges = list(load_json(SUS_RANGES).values())
 
 
     def __init__(self, bot: commands.Bot):
