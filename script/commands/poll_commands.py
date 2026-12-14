@@ -6,10 +6,10 @@ from discord.ext import commands
 
 from ._poll_io import (
     POLL_FILE,
+    SCRIPT_JSON_TEMPLATE,
     SCRIPTS_FILE,
     SHEETS_DIR,
     PollIOMixin,
-    get_empty_scripts_json,
     load_json,
     make_script_autocomplete,
     make_script_key,
@@ -30,7 +30,7 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
         if script_json["script_channel_id"] == script_channel.id:
             return await interaction.response.send_message(f"{script_channel} är redan valt", ephemeral=True)
 
-        script_json = get_empty_scripts_json()
+        script_json = SCRIPT_JSON_TEMPLATE
         script_json["script_channel_id"] = script_channel.id
         save_json(SCRIPTS_FILE, script_json)
 

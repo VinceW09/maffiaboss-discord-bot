@@ -11,8 +11,11 @@ DATA_DIR = Path(__file__).parent.parent.parent / "data"
 POLL_FILE = DATA_DIR / "poll.json"
 SCRIPTS_FILE = DATA_DIR / "scripts.json"
 SHEETS_DIR = DATA_DIR / "sheets"
+
 MAX_IMAGES = 5
 
+SCRIPT_JSON_TEMPLATE = {"script_channel_id": None, "scripts": {}}
+POLL_JSON_TEMPLATE = {"poll_channel_id": None, "message_ids": []}
 
 def load_json(path: Path) -> dict:
     with open(path, "r", encoding="utf-8") as f:
@@ -22,10 +25,6 @@ def load_json(path: Path) -> dict:
 def save_json(path: Path, data: dict):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
-
-
-def get_empty_scripts_json() -> dict:
-    return {"script_channel_id": None, "scripts": {}}
 
 
 def make_script_key(name: str) -> str:
@@ -53,9 +52,9 @@ class PollIOMixin:
     def ensure_files(self):
         SHEETS_DIR.mkdir(parents=True, exist_ok=True)
         if not os.path.exists(SCRIPTS_FILE):
-            save_json(SCRIPTS_FILE, get_empty_scripts_json())
+            save_json(SCRIPTS_FILE, SCRIPT_JSON_TEMPLATE)
         if not os.path.exists(POLL_FILE):
-            save_json(POLL_FILE, {"poll_channel_id": None, "message_ids": []})
+            save_json(POLL_FILE, POLL_JSON_TEMPLATE)
 
 
     def _build_script_files(self, script_data: dict) -> list[discord.File]:
