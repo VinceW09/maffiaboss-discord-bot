@@ -162,6 +162,25 @@ class PollIOMixin:
         return ", ".join(f"**{w}**" for w in winners[:-1]) + f" och **{winners[-1]}**"
 
 
+    async def _send_script_sheet(self, interaction: discord.Interaction, script: str, ephemeral: bool = False):
+        await interaction.response.defer(ephemeral=ephemeral)
+
+        scripts_json = load_json(SCRIPTS_FILE)
+        script_data = scripts_json.get("scripts", {}).get(script)
+        if not script_data:
+            return await interaction.followup.send("Scriptet finns inte.", ephemeral=True)
+
+        files = self._build_script_files(script_data)
+        if not files:
+            return await interaction.followup.send("Hittade inga bilder för scriptet.", ephemeral=True)
+
+        await interaction.followup.send(
+            content=f"**{script_data['name']}**",
+            files=files,
+            ephemeral=ephemeral,
+        )
+
+
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if message.author.bot or not message.guild:

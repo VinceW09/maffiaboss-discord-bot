@@ -18,7 +18,7 @@ from ._poll_io import (
 
 
 @app_commands.default_permissions(administrator=True)
-class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_description="Admin-kommandon gällande botc poll/script hantering."):
+class AdminPollCommands(PollIOMixin, commands.GroupCog, group_name="script", group_description="Admin-kommandon gällande botc poll/script hantering."):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.ensure_files()
@@ -42,33 +42,24 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
 
 
     @app_commands.command(name="saved", description="Visa sparade script")
-    async def saved_scripts(self, interaction: discord.Interaction):
+    async def saved_scripts(self, interaction: discord.Interaction, in_poll: bool | None = None):
         scripts = load_json(SCRIPTS_FILE).get("scripts", {})
         if not scripts:
             return await interaction.response.send_message("Inga scripts sparade", ephemeral=True)
 
+        emoji = interaction.client.get_emoji(1508249143288791130) or "🏳️‍⚧️"
         lines = [
-            f" - **{data['name']}** ({len(data.get('images', []))} bild{'er' if len(data.get('images', [])) != 1 else ''}){' 🏳️‍⚧️' if data['in_poll'] else ''}"
+            f" - **{data['name']}** ({len(data.get('images', []))} bild{'er' if len(data.get('images', [])) != 1 else ''}){f' {emoji}' if data['in_poll'] else ''}"
             for key, data in scripts.items()
+            if (in_poll is None or bool(data.get("in_poll")) is in_poll)
         ]
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
 
-    @app_commands.command(name="show", description="Visa sparat script")
+    @app_commands.command(name="show", description="Visa sparat script publikt")
     @app_commands.autocomplete(script=make_script_autocomplete())
     async def show_script(self, interaction: discord.Interaction, script: str):
-        await interaction.response.defer()
-        
-        scripts_json = load_json(SCRIPTS_FILE)
-        script_data = scripts_json.get("scripts", {}).get(script)
-        if not script_data:
-            return await interaction.followup.send("Scriptet finns inte.", ephemeral=True)
-
-        files = self._build_script_files(script_data)
-        if not files:
-            return await interaction.followup.send("Hittade inga bilder för scriptet.", ephemeral=True)
-
-        await interaction.followup.send(content=f"**{script_data['name']}**", files=files)
+        await self._send_script_sheet(interaction, script, ephemeral=False)
 
 
     async def _set_script_poll_status(self, interaction: discord.Interaction, script_key: str, in_poll: bool, multiple: bool = False):
@@ -267,5 +258,16 @@ class WeeklyPoll(PollIOMixin, commands.GroupCog, group_name="script", group_desc
         await interaction.followup.send("Vinnaren har annonserats!", ephemeral=True)
 
 
+class PublicPollCommands(PollIOMixin, commands.Cog):
+    def __init__(self, bot: commands.Bot):
+        self.bot = bot
+
+    @app_commands.command(name="show", description="Visa sparat script")
+    @app_commands.autocomplete(script=make_script_autocomplete())
+    async def show_script(self, interaction: discord.Interaction, script: str):
+        await self._send_script_sheet(interaction, script, ephemeral=True)
+
+
 async def setup(bot: commands.Bot):
-    await bot.add_cog(WeeklyPoll(bot))
+    await bot.add_cog(AdminPollCommands(bot))
+    await bot.add_cog(PublicPollCommands(bot))
