@@ -56,12 +56,6 @@ class AdminPollCommands(PollIOMixin, commands.GroupCog, group_name="script", gro
         await interaction.response.send_message("\n".join(lines), ephemeral=True)
 
 
-    @app_commands.command(name="show", description="Visa sparat script publikt")
-    @app_commands.autocomplete(script=make_script_autocomplete())
-    async def show_script(self, interaction: discord.Interaction, script: str):
-        await self._send_script_sheet(interaction, script, ephemeral=False)
-
-
     async def _set_script_poll_status(self, interaction: discord.Interaction, script_key: str, in_poll: bool, multiple: bool = False):
         scripts_json = load_json(SCRIPTS_FILE)
         scripts = scripts_json.get("scripts", {})
@@ -262,10 +256,10 @@ class PublicPollCommands(PollIOMixin, commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    @app_commands.command(name="show", description="Visa sparat script")
+    @app_commands.command(name="show", description="Visa sparat script publikt")
     @app_commands.autocomplete(script=make_script_autocomplete())
     async def show_script(self, interaction: discord.Interaction, script: str):
-        await self._send_script_sheet(interaction, script, ephemeral=True)
+        await self._send_script_sheet(interaction, script, ephemeral=False)
 
 
 async def setup(bot: commands.Bot):
