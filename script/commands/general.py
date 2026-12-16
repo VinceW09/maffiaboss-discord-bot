@@ -52,17 +52,6 @@ class Commands(commands.Cog):
         latency_ms = round(self.bot.latency * 1000)
         await interaction.response.send_message(f"Pong! Jag reagerade på: {latency_ms} millisekunder!", ephemeral=True)
 
-    '''
-    @app_commands.command(name="whisper", description="Får botten att säga något anonymt i kanalen")
-    async def whisper(self, interaction: discord.Interaction, message: str):
-        if isinstance(interaction.channel, discord.abc.Messageable):
-            emoji = interaction.client.get_emoji(1508246687204769994) or "🔥"
-            await interaction.response.send_message(f"Skickat! {emoji}", ephemeral=True)
-            await interaction.channel.send(message)
-        else:
-            await interaction.response.send_message("Något gick fel.", ephemeral=True)
-    '''
-
     @app_commands.command(name="sus-o-meter", description="Kollar hur stor chans det är att någon är Demonen")
     async def sus(self, interaction: discord.Interaction, member: discord.Member):
         if not self.bot.user:
